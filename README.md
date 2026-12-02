@@ -1,37 +1,84 @@
-# token-radar
+# Token Launch Radar
 
-[![make.fun bounty](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01)
-[![rank](https://make.fun/badge/token-radar-01/noon-stucco7a/token-radar/rank.svg)](https://make.fun/bounty/token-radar-01)
-[![reward](https://make.fun/badge/token-radar-01/noon-stucco7a/token-radar/reward.svg)](https://make.fun/bounty/token-radar-01)
+[![Competition](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01)
+[![Rank](https://make.fun/badge/token-radar-01/noon-stucco7a/token-radar/rank.svg)](https://make.fun/bounty/token-radar-01)
+[![Reward](https://make.fun/badge/token-radar-01/noon-stucco7a/token-radar/reward.svg)](https://make.fun/bounty/token-radar-01)
 
-A token launch radar: a Node 22 program (standard library only) that reads the sealed
-DefiLlama snapshot in `/input/snapshot.json`, ranks every pre-token protocol by an implied
-value priced from its live peers, and writes a static dashboard a farmer can act on.
+An entry for make.fun's **token-radar-01** bounty: a data-driven radar for
+protocols that record no token yet. The program reads the sealed DefiLlama
+snapshot, ranks the pre-token protocols by an implied launch value derived
+from the snapshot's own figures, attaches a concrete farm plan to every
+row, and renders the result as a static, offline dashboard.
 
-The model (radar-3, in `lib/model.ts`) prices each pre-token protocol as
-`TVL x peer multiple x growth x maturity x 0.85`, where the peer multiple is the median
-market-cap/TVL of the protocol's live-token category peers, shrunk toward the all-protocol
-median. Radar-3 shrinks thin categories harder (below three live peers the shrinkage weight
-grows by 9 per missing peer, so a median of one or two ratios is mostly discounted) and adds
-a diversity quota: no category may hold more than 5 of the top 20 places, enforced by
-stepping that category's multiple down x0.9 and repricing the board before any row is
-written. The board covers the snapshot's whole watchlist and adds the strongest independent
-pre-token protocols below the watchlist floor; every row carries its own reason and a
-category-specific farm plan with costs and times. Protocols whose token already trades are
-never ranked: they are the measuring stick, shown in the dashboard's Live view. The
-dashboard's Method view states the model, its data sources and how each farm plan is
-generated; the fourth screenshot shows it.
+## What the board holds
 
-Run it the way the grader does:
+- Every protocol on the snapshot's watchlist (TVL at or above the
+  $50,000,000 floor, recording no token) — all 40, no exceptions.
+- Every further independent pre-token protocol below the floor that is a
+  launch candidate in its own right: not a versioned pool of an existing
+  protocol, not a wrapped or staked product of a token that already
+  trades, and not a bridge, staking or exchange product category.
+- Protocols whose token already trades are never ranked. They are the
+  measuring stick, and the dashboard shows the largest of them separately
+  under "Live tokens, for scale".
+
+## The value model (peer-anchor v1)
+
+For each category, take every live-token protocol and form market cap /
+TVL. The category's anchor is the median of those ratios, shrunk toward
+the all-protocol median with a phantom weight of 8 peers and clamped to
+[0.02, 1.6]; a category with no live peer inherits the global median.
+Then, per protocol:
 
 ```
-mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input <snapshot.json>
+implied = TVL x anchor x momentum x seasoning x 0.82
 ```
 
-It writes `board.json`, `data.js`, `dashboard/`, `screenshots/` and `dossier.json` (built
-with the vendored `vendor/makefun-board.ts`) into the output directory. Open
-`dashboard/index.html` beside the generated `data.js` to use the board: search, filter by
-category, chain or watchlist, sort any column, and open a protocol for its pricing
-breakdown and farm plan. No network is needed or used.
+- **momentum** — the seven-day TVL change, clamped to [-40%, +80%],
+  weighted 0.30; an unreported change is neutral.
+- **seasoning** — from x0.80 up to x1.05 across 900 days tracked with no
+  token; an unknown listing date gets x0.88.
+- **0.82** — a fixed launch discount: a token that does not trade yet
+  carries risk its live peers have already shed.
 
-License: MIT (see LICENSE).
+Every factor is published per row, and the dashboard recomputes each
+row's implied value in the browser from the published constants — open
+any row and the page shows its own arithmetic agreeing with the board.
+
+## Farm plans
+
+Each row carries a plan generated from the protocol's own record: its
+category's playbook (lending, DEX, CDP, derivatives, yield, restaking,
+bridges, chains, RWA, prediction markets, launchpads, stablecoins,
+payments, insurance), its chains, a stake scaled to its TVL, and a hold
+window scaled to its age. Every step names the action, what it costs and
+how long it takes.
+
+## Running it
+
+Node.js 22.18 or later, standard library only:
+
+```
+mkdir -p out
+MAKEFUN_OUTPUT_DIR=out node main.ts --input <path-to-snapshot.json>
+```
+
+Outputs land in the output directory: `board.json` (the ranked board),
+`data.js` (the dashboard's payload), `dashboard/` (the static page),
+`screenshots/` and `dossier.json` (built with `vendor/makefun-board.ts`).
+The program validates its own board against the gate's shape before
+writing anything and refuses to emit a board that would be rejected.
+
+## Layout
+
+- `main.ts` — entry point: arguments, orchestration, output writing.
+- `lib/snapshot.ts` — the sealed snapshot's types and parser.
+- `lib/valuation.ts` — the peer-anchor pricing model.
+- `lib/plans.ts` — the per-category farm plan generator.
+- `lib/board.ts` — board assembly, ranking, gate self-check, page data.
+- `dashboard/` — `index.html`, `radar.css`, `radar.js`: the offline page.
+- `screenshots/` — the board, a detail view and a filtered view.
+- `vendor/makefun-board.ts` — the make.fun dossier library, as shipped
+  in the competition kit.
+
+MIT licensed; see `LICENSE`.
