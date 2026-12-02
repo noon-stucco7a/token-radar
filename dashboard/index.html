@@ -1,15 +1,112 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Radar: pre-token protocols ranked by peer-priced implied value</title>
-<link rel="stylesheet" href="app.css">
+<title>Token Launch Radar — pre-token protocols ranked by implied launch value</title>
+<link rel="stylesheet" href="radar.css">
 </head>
 <body>
-<a class="skip" href="#board">Skip to the board</a>
-<main id="board" tabindex="-1" aria-busy="true"></main>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <h1>Token Launch Radar</h1>
+        <p class="tagline">Protocols that record no token yet, ranked by what their launch would be worth — and how to farm each one before it happens.</p>
+      </div>
+    </div>
+    <div class="masthead-stats" id="masthead-stats"></div>
+  </div>
+  <nav class="tabs" aria-label="Views">
+    <button type="button" class="tab is-active" data-tab="board">The board</button>
+    <button type="button" class="tab" data-tab="method">How the value is derived</button>
+    <button type="button" class="tab" data-tab="live">Live tokens, for scale</button>
+  </nav>
+</header>
+
+<main>
+  <section id="view-board" class="view is-active">
+    <div class="controls" role="search">
+      <label class="control grow">
+        <span>Search</span>
+        <input id="q" type="search" placeholder="Protocol name or slug" autocomplete="off">
+      </label>
+      <label class="control">
+        <span>Category</span>
+        <select id="f-category"><option value="">All categories</option></select>
+      </label>
+      <label class="control">
+        <span>Chain</span>
+        <select id="f-chain"><option value="">All chains</option></select>
+      </label>
+      <label class="control">
+        <span>Sort by</span>
+        <select id="f-sort">
+          <option value="rank">Implied value (rank)</option>
+          <option value="tvl">TVL, high to low</option>
+          <option value="change">7-day change, high to low</option>
+          <option value="age">Age, oldest first</option>
+        </select>
+      </label>
+      <label class="control check">
+        <input id="f-watch" type="checkbox">
+        <span>Watchlist only</span>
+      </label>
+      <p class="count" id="row-count"></p>
+    </div>
+
+    <div class="board-wrap">
+      <table class="board" id="board-table">
+        <thead>
+          <tr>
+            <th class="num">#</th>
+            <th>Protocol</th>
+            <th>Category</th>
+            <th class="num">TVL</th>
+            <th class="num">7d</th>
+            <th class="num">Age</th>
+            <th class="num">Anchor</th>
+            <th class="num">Implied value</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="board-body"></tbody>
+      </table>
+      <aside class="detail" id="detail" aria-live="polite">
+        <p class="detail-empty">Pick any row to see its full valuation breakdown and its farm plan.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="view-method" class="view">
+    <div class="method" id="method-body"></div>
+  </section>
+
+  <section id="view-live" class="view">
+    <p class="live-note">These protocols already have a token that trades, so the board never ranks them: the market has priced them itself. They are shown because their market cap per dollar of TVL is the evidence the radar's anchor multiples are built from.</p>
+    <table class="board" id="live-table">
+      <thead>
+        <tr>
+          <th>Protocol</th>
+          <th>Category</th>
+          <th class="num">TVL</th>
+          <th class="num">Market cap</th>
+          <th class="num">Cap / TVL</th>
+          <th class="num">7d</th>
+        </tr>
+      </thead>
+      <tbody id="live-body"></tbody>
+    </table>
+  </section>
+</main>
+
+<footer>
+  <p id="foot-line"></p>
+  <p>Implied value is this radar's own estimate, stated so a reader can check it: it is not a prediction that a token will be issued, or when. A protocol is described as recording no token, because the snapshot's record is what the radar reads — a record is not proof that no token exists anywhere.</p>
+</footer>
+
 <script src="../data.js"></script>
-<script src="app.js"></script>
+<script src="radar.js"></script>
 </body>
 </html>

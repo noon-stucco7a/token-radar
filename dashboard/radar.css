@@ -1,0 +1,254 @@
+/* Token Launch Radar: a dark instrument-panel theme. One accent (signal
+   green) for value, one warning tone (amber) for the watchlist marker,
+   hairline rules instead of boxes, tabular numerals throughout. */
+
+:root {
+  --bg: #0c1210;
+  --panel: #121a17;
+  --panel-2: #182420;
+  --ink: #e8f0ec;
+  --ink-dim: #9db3a8;
+  --ink-faint: #63766c;
+  --line: #24352e;
+  --signal: #3ddc97;
+  --signal-dim: #1d5c40;
+  --amber: #f5b942;
+  --red: #ef6461;
+  --radius: 10px;
+  --font: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "SF Mono", "Cascadia Mono", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.masthead {
+  background: linear-gradient(180deg, #101b16, var(--bg));
+  border-bottom: 1px solid var(--line);
+  padding: 26px 28px 0;
+}
+
+.masthead-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.brand { display: flex; gap: 16px; align-items: flex-start; }
+
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--signal-dim);
+  background:
+    radial-gradient(circle at center, var(--signal) 0 3px, transparent 4px),
+    conic-gradient(from 210deg, transparent 0deg, rgba(61, 220, 151, 0.35) 40deg, transparent 80deg),
+    repeating-radial-gradient(circle at center, transparent 0 9px, rgba(61, 220, 151, 0.16) 9px 10px);
+  flex: none;
+}
+
+h1 {
+  margin: 0;
+  font-size: 27px;
+  letter-spacing: 0.01em;
+  font-weight: 700;
+}
+
+.tagline {
+  margin: 4px 0 0;
+  color: var(--ink-dim);
+  max-width: 560px;
+}
+
+.masthead-stats {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.stat { text-align: right; }
+.stat b {
+  display: block;
+  font-size: 21px;
+  font-family: var(--mono);
+  font-weight: 600;
+  color: var(--signal);
+}
+.stat span { color: var(--ink-faint); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+.tabs { display: flex; gap: 6px; margin-top: 20px; }
+
+.tab {
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: none;
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: 14px;
+  padding: 9px 16px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  cursor: pointer;
+}
+.tab:hover { color: var(--ink); }
+.tab.is-active {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+main { padding: 20px 28px 8px; }
+
+.view { display: none; }
+.view.is-active { display: block; }
+
+.controls {
+  display: flex;
+  gap: 14px;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.control { display: flex; flex-direction: column; gap: 5px; }
+.control > span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-faint);
+}
+.control.grow { flex: 1 1 220px; }
+
+.control input[type="search"],
+.control select {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font: inherit;
+  padding: 8px 10px;
+}
+
+.control.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 9px;
+}
+.control.check > span { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--ink-dim); }
+.control.check input { accent-color: var(--signal); width: 16px; height: 16px; }
+
+.count { margin: 0 0 9px auto; color: var(--ink-faint); font-family: var(--mono); font-size: 13px; }
+
+.board-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 18px;
+  align-items: start;
+}
+
+table.board {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.board th, .board td {
+  padding: 8px 11px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.board thead th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-faint);
+  background: var(--panel-2);
+}
+.board td.num, .board th.num { text-align: right; font-family: var(--mono); font-size: 13.5px; }
+.board tbody tr { cursor: pointer; }
+.board tbody tr:hover { background: #16241e; }
+.board tbody tr.is-selected { background: #173528; }
+
+.pname { font-weight: 600; }
+.pslug { color: var(--ink-faint); font-family: var(--mono); font-size: 12px; }
+.watchdot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+  margin-right: 7px;
+  vertical-align: 1px;
+}
+.pos { color: var(--signal); }
+.neg { color: var(--red); }
+.implied { color: var(--signal); font-weight: 600; }
+.open-hint { color: var(--ink-faint); font-size: 12px; white-space: nowrap; }
+
+.detail {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  position: sticky;
+  top: 14px;
+  max-height: calc(100vh - 28px);
+  overflow: auto;
+}
+.detail-empty { color: var(--ink-faint); margin: 0; }
+.detail h2 { margin: 0 0 2px; font-size: 20px; }
+.detail .dslug { color: var(--ink-faint); font-family: var(--mono); font-size: 12.5px; margin: 0 0 12px; }
+.detail h3 {
+  margin: 18px 0 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-faint);
+}
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 13.5px; }
+.kv dt { color: var(--ink-dim); }
+.kv dd { margin: 0; font-family: var(--mono); text-align: right; }
+.checkline { font-size: 13px; color: var(--signal); margin: 10px 0 0; }
+.why { font-size: 14px; color: var(--ink); margin: 0; }
+.steps { margin: 0; padding-left: 19px; display: grid; gap: 9px; font-size: 13.5px; color: var(--ink-dim); }
+.steps li::marker { color: var(--signal); font-family: var(--mono); }
+
+.method { max-width: 860px; }
+.method h2 { font-size: 20px; margin: 4px 0 10px; }
+.method h3 { margin: 22px 0 6px; font-size: 15px; }
+.method p, .method li { color: var(--ink-dim); }
+.method code { font-family: var(--mono); color: var(--signal); font-size: 13px; }
+.method table { margin-top: 10px; }
+
+.live-note { color: var(--ink-dim); max-width: 860px; }
+
+footer {
+  padding: 14px 28px 30px;
+  color: var(--ink-faint);
+  font-size: 12.5px;
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+}
+footer p { margin: 4px 0; max-width: 900px; }
+
+@media (max-width: 980px) {
+  .board-wrap { grid-template-columns: 1fr; }
+  .detail { position: static; max-height: none; }
+  .stat { text-align: left; }
+}
